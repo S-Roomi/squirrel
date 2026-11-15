@@ -83,5 +83,5 @@ Tests use temporary files and databases and never touch your real history.
   the command line. Both are created with owner-only permissions.
 - Secret redaction is not implemented yet. Prefix a command with a space to keep it out
   of the log (e.g. ` export TOKEN=...`).
-- Never commit `*.db`, `*.db-wal`, `*.db-shm` or the spool file; they are in `.gitignore`.
-- Nothing leaves your machine.
+- Never commit `*.db`, `*.db-wal`, `*.db-shm` or the spool file; they are in `.gitignore`
+- Nothing leaves your machine
