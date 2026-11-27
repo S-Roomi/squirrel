@@ -72,8 +72,11 @@ def ingest(
     ] = None,
 ) -> None:
     """Load new commands from the spool file into the database."""
+    path = spool or default_spool_path()
     with closing(connect()) as conn:
-        added = ingest_spool(spool or default_spool_path(), conn)
+        result = ingest_spool(path, conn)
+    warn_about_problems(result, path)
+    added = result.added
     typer.echo(f"Ingested {added} new command{'' if added == 1 else 's'}.")
 
 

@@ -1,5 +1,6 @@
 import os
 import socket
+import sqlite3
 from pathlib import Path
 from typing import NamedTuple
 
@@ -46,7 +47,7 @@ def parse_line(line: str) -> tuple[int, int, int, str, str]:
     return (int(start_ms), int(dur_ms), int(exit_code), cwd, unescape(command))
 
 
-def ingest_spool(spool_path, conn) -> IngestResult:
+def ingest_spool(spool_path: str | Path, conn: sqlite3.Connection) -> IngestResult:
     """Insert any NEW complete lines from the spool file."""
     spool_path = Path(spool_path)
     if not spool_path.exists():
