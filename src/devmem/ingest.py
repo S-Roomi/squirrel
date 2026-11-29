@@ -1,12 +1,9 @@
 import os
-import socket
 import sqlite3
 from pathlib import Path
 from typing import NamedTuple
 
 from ulid import ULID
-
-DEVICE_ID = socket.gethostname()
 
 INSERT_EVENT = (
     "INSERT INTO events (id, device_id, type, start_ms, duration_ms, exit_code, cwd, command)"
@@ -47,7 +44,9 @@ def parse_line(line: str) -> tuple[int, int, int, str, str]:
     return (int(start_ms), int(dur_ms), int(exit_code), cwd, unescape(command))
 
 
-def ingest_spool(spool_path: str | Path, conn: sqlite3.Connection) -> IngestResult:
+def ingest_spool(
+    spool_path: str | Path, conn: sqlite3.Connection, device_id: str
+) -> IngestResult:
     """Insert any NEW complete lines from the spool file."""
     spool_path = Path(spool_path)
     if not spool_path.exists():
@@ -87,7 +86,7 @@ def ingest_spool(spool_path: str | Path, conn: sqlite3.Connection) -> IngestResu
                 skipped += 1
             continue
         rows.append(
-            (str(ULID()), DEVICE_ID, "shell", start_ms, dur_ms, exit_code, cwd, command)
+            (str(ULID()), device_id, "shell", start_ms, dur_ms, exit_code, cwd, command)
         )
 
     # Save the rows AND the new offset together

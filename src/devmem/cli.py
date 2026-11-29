@@ -8,6 +8,7 @@ from typing import Annotated
 import typer
 
 from devmem.db import connect, default_db_path
+from devmem.device import get_device_id
 from devmem.ingest import IngestResult, ingest_spool
 from devmem.search import Hit, recent, search
 
@@ -74,7 +75,7 @@ def ingest(
     """Load new commands from the spool file into the database."""
     path = spool or default_spool_path()
     with closing(connect()) as conn:
-        result = ingest_spool(path, conn)
+        result = ingest_spool(path, conn, get_device_id())
     warn_about_problems(result, path)
     added = result.added
     typer.echo(f"Ingested {added} new command{'' if added == 1 else 's'}.")
@@ -93,7 +94,7 @@ def search_cmd(
 ) -> None:
     """Search recorded commands, newest first. Picks up new history automatically."""
     with closing(connect()) as conn:
-        ingest_spool(default_spool_path(), conn)
+        ingest_spool(default_spool_path(), conn, get_device_id())
         hits = search(conn, " ".join(words), limit=limit)
     print_hits(hits)
 
@@ -106,7 +107,7 @@ def recent_cmd(
 ) -> None:
     """Show your most recent commands."""
     with closing(connect()) as conn:
-        ingest_spool(default_spool_path(), conn)
+        ingest_spool(default_spool_path(), conn, get_device_id())
         hits = recent(conn, limit=limit)
     print_hits(hits)
 

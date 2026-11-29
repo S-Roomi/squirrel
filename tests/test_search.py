@@ -177,7 +177,7 @@ def test_rows_added_by_ingest_are_searchable(tmp_path, conn):
     spool.write_text(
         "1792805765980\t1000\t0\t/tmp\tkubectl get pods\n", encoding="utf-8"
     )
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     assert found(conn, "kubectl") == ["kubectl get pods"]
 
 
