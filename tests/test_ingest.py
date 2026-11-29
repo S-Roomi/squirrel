@@ -1,7 +1,7 @@
 import pytest
 
-from devmem.db import connect
-from devmem.ingest import ingest_spool, parse_line, unescape
+from squirrel.db import connect
+from squirrel.ingest import ingest_spool, parse_line, unescape
 
 # ---------- helpers ----------
 
@@ -22,7 +22,7 @@ def run_ingest(tmp_path, conn, *lines):
     """Write a fake spool file, ingest it, and return the spool path."""
     spool = tmp_path / "spool"
     spool.write_text("".join(lines), encoding="utf-8")
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     return spool
 
 
@@ -179,7 +179,7 @@ def test_ingest_skips_blank_line(tmp_path, conn):
 
 def test_running_twice_does_not_duplicate(tmp_path, conn):
     spool = run_ingest(tmp_path, conn, spool_line("a"), spool_line("b"))
-    ingest_spool(spool, conn)  # same file, second time
+    ingest_spool(spool, conn, "test-device")  # same file, second time
     assert commands(conn) == ["a", "b"]
 
 
@@ -187,7 +187,7 @@ def test_second_run_picks_up_only_new_lines(tmp_path, conn):
     spool = run_ingest(tmp_path, conn, spool_line("a"), spool_line("b"))
     with open(spool, "a", encoding="utf-8") as f:  # the hook appends a new command
         f.write(spool_line("c"))
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     assert commands(conn) == ["a", "b", "c"]
 
 
@@ -197,11 +197,11 @@ def test_half_written_last_line_waits_for_next_run(tmp_path, conn):
     spool.write_text(
         spool_line("done") + "1792805765980\t1000\t0\t/tmp\tpart", encoding="utf-8"
     )
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     assert commands(conn) == ["done"]
     with open(spool, "a", encoding="utf-8") as f:  # the hook finishes the line
         f.write("ial\n")
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     assert commands(conn) == ["done", "partial"]
 
 
@@ -209,12 +209,12 @@ def test_bad_line_does_not_block_later_lines_on_next_run(tmp_path, conn):
     spool = run_ingest(tmp_path, conn, "garbage\n", spool_line("a"))
     with open(spool, "a", encoding="utf-8") as f:
         f.write(spool_line("b"))
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     assert commands(conn) == ["a", "b"]
 
 
 def test_file_that_shrinks_is_read_again_from_the_start(tmp_path, conn):
     spool = run_ingest(tmp_path, conn, spool_line("old one"), spool_line("old two"))
     spool.write_text(spool_line("new"), encoding="utf-8")  # smaller than before
-    ingest_spool(spool, conn)
+    ingest_spool(spool, conn, "test-device")
     assert commands(conn)[-1] == "new"

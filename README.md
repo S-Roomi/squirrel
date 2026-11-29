@@ -1,26 +1,23 @@
-# devmem
+# squirrel
 
-A local-first command-line memory for developers. devmem records the commands you run in
+A local-first command-line memory for developers. squirrel records the commands you run in
 your terminal and lets you search them later. All data stays on your machine.
-
-> **Status:** early development. Shell capture, ingest, keyword search and the `dm` CLI
-> work and are tested.
 
 ## How it works
 
 ```
-terminal --(zsh hook)--> spool file --(dm ingest)--> SQLite database --(dm search)--> results
+terminal --(zsh hook)--> spool file --(sqrl ingest)--> SQLite database --(sqrl search)--> results
 ```
 
-1. **Hook** (`devmem.zsh`) runs inside zsh. After each command it appends one
+1. **Hook** (`squirrel.zsh`) runs inside zsh. After each command it appends one
    tab-separated line to a spool file: start time, duration, exit code, working
    directory and command. Special characters are escaped so each event is one line.
    The hook never prints errors and skips commands that start with a space.
-2. **Ingest** (`src/devmem/ingest.py`) reads only new, complete lines from the spool
+2. **Ingest** (`src/squirrel/ingest.py`) reads only new, complete lines from the spool
    using a stored byte offset, skips malformed lines, and writes rows and the new offset
    in a single transaction, so repeated runs never create duplicates.
-3. **Database** (`src/devmem/db.py`) is SQLite in WAL mode with an FTS5 full-text index.
-   Numbered SQL migrations in `src/devmem/migrations/` are applied automatically.
+3. **Database** (`src/squirrel/db.py`) is SQLite in WAL mode with an FTS5 full-text index.
+   Numbered SQL migrations in `src/squirrel/migrations/` are applied automatically.
 
 ## Requirements
 
@@ -36,8 +33,8 @@ terminal --(zsh hook)--> spool file --(dm ingest)--> SQLite database --(dm searc
 ## Installation
 
 ```bash
-git clone https://github.com/S-Roomi/devmem.git
-cd devmem
+git clone https://github.com/S-Roomi/squirrel.git
+cd squirrel
 uv sync
 ```
 
@@ -45,27 +42,27 @@ Then enable the shell hook by adding this near the end of `~/.zshrc` and opening
 terminal:
 
 ```zsh
-source /path/to/devmem/devmem.zsh
+source /path/to/squirrel/squirrel.zsh
 ```
 
 ## Usage
 
 ```bash
-dm ingest                  # load new commands from the spool into the database
-dm search docker compose   # search recorded commands, newest first
-dm recent -n 50            # show the 50 most recent commands
-dm status                  # diagnose the spool, database and ingest progress
+sqrl ingest                  # load new commands from the spool into the database
+sqrl search docker compose   # search recorded commands, newest first
+sqrl recent -n 50            # show the 50 most recent commands
+sqrl status                  # diagnose the spool, database and ingest progress
 ```
 
-Run these with `uv run dm ...` if the virtualenv is not activated. `search` and `recent`
+Run these with `uv run sqrl ...` if the virtualenv is not activated. `search` and `recent`
 ingest new history automatically before running. Failed commands are shown in red.
 
 ### Configuration
 
-| File     | Default location                  | Override                             |
-|----------|-----------------------------------|--------------------------------------|
-| Spool    | `~/.local/state/devmem/spool`     | `DEVMEM_SPOOL` (or `XDG_STATE_HOME`) |
-| Database | `~/.local/share/devmem/devmem.db` | `XDG_DATA_HOME`                      |
+| File     | Default location                      | Override                               |
+|----------|---------------------------------------|----------------------------------------|
+| Spool    | `~/.local/state/squirrel/spool`       | `SQUIRREL_SPOOL` (or `XDG_STATE_HOME`) |
+| Database | `~/.local/share/squirrel/squirrel.db` | `XDG_DATA_HOME`                        |
 
 ## Development
 
@@ -83,12 +80,5 @@ Tests use temporary files and databases and never touch your real history.
   the command line. Both are created with owner-only permissions.
 - Secret redaction is not implemented yet. Prefix a command with a space to keep it out
   of the log (e.g. ` export TOKEN=...`).
-- Never commit `*.db`, `*.db-wal`, `*.db-shm` or the spool file; they are in `.gitignore`.
-- Nothing leaves your machine.
-
-## Known limitations
-
-- zsh only.
-- The git branch and repository are not recorded.
-- `device_id` is currently the hostname, which is not guaranteed to be unique.
-- Long-running commands (such as an open `vim` session) are logged only when they exit.
+- Never commit `*.db`, `*.db-wal`, `*.db-shm` or the spool file; they are in `.gitignore`
+- Nothing leaves your machine

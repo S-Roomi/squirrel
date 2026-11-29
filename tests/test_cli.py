@@ -3,8 +3,8 @@ import datetime as dt
 import pytest
 from typer.testing import CliRunner
 
-from devmem.cli import app, default_spool_path, format_hit
-from devmem.search import Hit
+from squirrel.cli import app, default_spool_path, format_hit
+from squirrel.search import Hit
 
 runner = CliRunner()
 
@@ -18,14 +18,14 @@ def env(tmp_path):
     """Point the CLI at throwaway files so your real history is never touched."""
     return {
         "XDG_DATA_HOME": str(tmp_path / "data"),
-        "DEVMEM_SPOOL": str(tmp_path / "spool"),
+        "SQUIRREL_SPOOL": str(tmp_path / "spool"),
     }
 
 
 def write_spool(env, *lines):
     from pathlib import Path
 
-    Path(env["DEVMEM_SPOOL"]).write_text("".join(lines), encoding="utf-8")
+    Path(env["SQUIRREL_SPOOL"]).write_text("".join(lines), encoding="utf-8")
 
 
 def run(env, *args):
@@ -67,18 +67,18 @@ def test_format_hit_keeps_multiline_commands_on_one_line():
 # ---------- default_spool_path ----------
 
 
-def test_spool_path_prefers_devmem_spool(monkeypatch):
-    monkeypatch.setenv("DEVMEM_SPOOL", "/x/spool")
+def test_spool_path_prefers_squirrel_spool(monkeypatch):
+    monkeypatch.setenv("SQUIRREL_SPOOL", "/x/spool")
     assert str(default_spool_path()) == "/x/spool"
 
 
 def test_spool_path_falls_back_to_xdg_state(monkeypatch):
-    monkeypatch.delenv("DEVMEM_SPOOL", raising=False)
+    monkeypatch.delenv("SQUIRREL_SPOOL", raising=False)
     monkeypatch.setenv("XDG_STATE_HOME", "/state")
-    assert str(default_spool_path()) == "/state/devmem/spool"
+    assert str(default_spool_path()) == "/state/squirrel/spool"
 
 
-# ---------- dm ingest ----------
+# ---------- sqrl ingest ----------
 
 
 def test_ingest_reports_count_then_zero(env):
@@ -97,7 +97,7 @@ def test_ingest_with_missing_spool_is_not_an_error(env):
     assert result.exit_code == 0 and "Ingested 0" in result.output
 
 
-# ---------- dm search ----------
+# ---------- sqrl search ----------
 
 
 def test_search_finds_command(env):
@@ -147,7 +147,7 @@ def test_search_without_words_is_a_usage_error(env):
     assert run(env, "search").exit_code != 0
 
 
-# ---------- dm recent ----------
+# ---------- sqrl recent ----------
 
 
 def test_recent_newest_first_and_limited(env):

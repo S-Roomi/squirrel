@@ -1,4 +1,5 @@
 import re
+import sqlite3
 from typing import NamedTuple
 
 
@@ -22,7 +23,7 @@ def turn_into_fts_query(text: str) -> str:
     return " ".join(f'"{char}"*' for char in words)
 
 
-def search(conn, text: str, limit: int = 20) -> list[Hit]:
+def search(conn: sqlite3.Connection, text: str, limit: int = 20) -> list[Hit]:
     """Returns up to limit of matching commands in FTS5 table (newest first).
 
     Args:
@@ -50,7 +51,7 @@ def search(conn, text: str, limit: int = 20) -> list[Hit]:
     return [Hit(*row) for row in rows]
 
 
-def recent(conn, limit: int = 20) -> list[Hit]:
+def recent(conn: sqlite3.Connection, limit: int = 20) -> list[Hit]:
     """Return the `limit` most recent commands (newest first)
 
     Args:
