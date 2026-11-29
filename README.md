@@ -3,9 +3,6 @@
 A local-first command-line memory for developers. squirrel records the commands you run in
 your terminal and lets you search them later. All data stays on your machine.
 
-> **Status:** early development. Shell capture, ingest, keyword search and the `sqrl` CLI
-> work and are tested.
-
 ## How it works
 
 ```
