@@ -7,19 +7,19 @@ from typing import Annotated
 
 import typer
 
-from devmem.db import connect, default_db_path
-from devmem.device import get_device_id
-from devmem.ingest import IngestResult, ingest_spool
-from devmem.search import Hit, recent, search
+from squirrel.db import connect, default_db_path
+from squirrel.device import get_device_id
+from squirrel.ingest import IngestResult, ingest_spool
+from squirrel.search import Hit, recent, search
 
 app = typer.Typer()
 
 
 def default_spool_path() -> Path:
-    if os.environ.get("DEVMEM_SPOOL"):
-        return Path(os.environ["DEVMEM_SPOOL"])
+    if os.environ.get("SQUIRREL_SPOOL"):
+        return Path(os.environ["SQUIRREL_SPOOL"])
     state = os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
-    return Path(state) / "devmem" / "spool"
+    return Path(state) / "squirrel" / "spool"
 
 
 def format_hit(hit: Hit) -> str:
@@ -114,7 +114,7 @@ def recent_cmd(
 
 @app.command()
 def status() -> None:
-    """Show what devmem can see: the spool, the database, and how far ingest has got."""
+    """Show what squirrel can see: the spool, the database, and how far ingest has got."""
     spool = default_spool_path()
     db_path = default_db_path()
     hints: list[str] = []
@@ -135,18 +135,18 @@ def status() -> None:
             hints.append(
                 f"{bad} spool line(s) do not have 5 tab-separated fields "
                 "(start, duration, exit code, folder, command). "
-                "The hook is probably out of date: use the latest devmem.zsh."
+                "The hook is probably out of date: use the latest squirrel.zsh."
             )
         if size == 0:
             hints.append(
                 "The spool is empty, so the hook is not recording. "
-                "Is devmem.zsh sourced in ~/.zshrc, and did you open a new terminal?"
+                "Is squirrel.zsh sourced in ~/.zshrc, and did you open a new terminal?"
             )
     else:
         typer.echo(f"Spool     {spool}  (NOT FOUND)")
         hints.append(
             "The spool file does not exist. The hook may be writing somewhere else: "
-            "check DEVMEM_SPOOL and the path in devmem.zsh."
+            "check SQUIRREL_SPOOL and the path in squirrel.zsh."
         )
 
     # --- the database (not created by this command) ---
@@ -169,7 +169,7 @@ def status() -> None:
         typer.echo(f"Ingest    read {offset:,} of {size:,} bytes of the spool")
         if size > offset:
             hints.append(
-                f"{size - offset:,} bytes of the spool have not been ingested yet. Run: dm ingest"
+                f"{size - offset:,} bytes of the spool have not been ingested yet. Run: sqrl ingest"
             )
     if events == 0 and offset > 0:
         hints.append(

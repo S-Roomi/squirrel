@@ -1,10 +1,10 @@
-from devmem.db import connect
-from devmem.device import default_device_id_path, get_device_id
-from devmem.ingest import ingest_spool
+from squirrel.db import connect
+from squirrel.device import default_device_id_path, get_device_id
+from squirrel.ingest import ingest_spool
 
 
 def test_creates_id_on_first_use(tmp_path):
-    path = tmp_path / "devmem" / "device_id"  # parent dir does not exist yet
+    path = tmp_path / "squirrel" / "device_id"  # parent dir does not exist yet
     device_id = get_device_id(path)
     assert len(device_id) == 32
     assert path.read_text().strip() == device_id
@@ -28,7 +28,7 @@ def test_leaves_no_temp_files(tmp_path):
 
 def test_default_path_lives_next_to_database(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    assert default_device_id_path() == tmp_path / "devmem" / "device_id"
+    assert default_device_id_path() == tmp_path / "squirrel" / "device_id"
 
 
 def test_ingest_stores_device_id(tmp_path):

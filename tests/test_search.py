@@ -2,9 +2,9 @@ import sqlite3
 
 import pytest
 
-from devmem.db import MIGRATIONS_DIR, connect
-from devmem.ingest import ingest_spool
-from devmem.search import search, turn_into_fts_query
+from squirrel.db import MIGRATIONS_DIR, connect
+from squirrel.ingest import ingest_spool
+from squirrel.search import search, turn_into_fts_query
 
 # ---------- helpers ----------
 

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from devmem.cli import app
+from squirrel.cli import app
 
 runner = CliRunner()
 
@@ -16,12 +16,12 @@ def good_line(command, start=1792805765980):
 def env(tmp_path):
     return {
         "XDG_DATA_HOME": str(tmp_path / "data"),
-        "DEVMEM_SPOOL": str(tmp_path / "spool"),
+        "SQUIRREL_SPOOL": str(tmp_path / "spool"),
     }
 
 
 def write_spool(env, text):
-    Path(env["DEVMEM_SPOOL"]).write_text(text, encoding="utf-8")
+    Path(env["SQUIRREL_SPOOL"]).write_text(text, encoding="utf-8")
 
 
 def run(env, *args):
@@ -57,7 +57,7 @@ def test_before_first_ingest(env):
 def test_status_does_not_create_the_database(env):
     write_spool(env, good_line("ls"))
     run(env, "status")
-    assert not (Path(env["XDG_DATA_HOME"]) / "devmem" / "devmem.db").exists()
+    assert not (Path(env["XDG_DATA_HOME"]) / "squirrel" / "squirrel.db").exists()
 
 
 def test_old_hook_format_is_detected(env):

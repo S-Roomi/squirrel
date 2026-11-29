@@ -2,7 +2,7 @@ import os
 import uuid
 from pathlib import Path
 
-from devmem.db import default_db_path
+from squirrel.db import default_db_path
 
 
 def default_device_id_path() -> Path:

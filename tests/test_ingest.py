@@ -1,7 +1,7 @@
 import pytest
 
-from devmem.db import connect
-from devmem.ingest import ingest_spool, parse_line, unescape
+from squirrel.db import connect
+from squirrel.ingest import ingest_spool, parse_line, unescape
 
 # ---------- helpers ----------
 
