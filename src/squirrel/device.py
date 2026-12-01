@@ -15,12 +15,14 @@ def get_device_id(path: str | Path | None = None) -> str:
     if path.exists():
         return path.read_text().strip()
 
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     new_id = uuid.uuid4().hex
     # Write to a temp file, then link it into place. os.link fails if the file
     # already exists, so two processes racing here still end up with one ID.
     tmp = path.with_name(f"{path.name}.{new_id}.tmp")
-    tmp.write_text(new_id + "\n")
+    fd = os.open(tmp, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(new_id + "\n")
     try:
         os.link(tmp, path)
     except FileExistsError:
